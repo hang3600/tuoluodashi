@@ -3901,6 +3901,9 @@ class SpintopBattle {
     // ---- 按钮（CTA：外发光 + 入场 spring）----
     cursor += SPACER;
     const btnY = cursor;
+    // D1 钩子前移（2026-11-24）：结算屏（胜负两个出口）按钮下方预告「明日开炉」奖励——
+    // 新用户 171 秒就走、多数人到不了签到页，离开前把"明天回来"的理由放在最后的界面上
+    const _tomTxt = (this.game && typeof this.game.tomorrowSignText === 'function') ? this.game.tomorrowSignText() : '';
     const btnAppear = clamp01((t - 1.0) / 0.35);
     const btnSpring = 0.6 + 0.4 * easeOutBack(btnAppear);
     if (isWin && this.coop) {
@@ -3942,6 +3945,17 @@ class SpintopBattle {
       this._drawButton(ctx, revive.x, revive.y, revive.w, revive.h, '再战', '#ffb300', { spring: btnSpring, glow: reviveGlow, action: 'battle_revive' });
       this._drawButton(ctx, back.x,   back.y,   back.w,   back.h,   '返回',       '#7e57c2', { spring: btnSpring, glow: 0.4, action: 'battle_back' });
       buttons.push(revive, back);
+    }
+
+    // ---- D1 钩子前移：按钮下方「明日开炉」预告（离开前给出明天回来的理由）----
+    if (_tomTxt && btnY + BTN_H + 30 < h - (this.safeBottom || 24)) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0, (t - 0.6) / 0.3)) * 0.9;   // 淡入晚于按钮
+      ctx.fillStyle = 'rgba(255,213,79,0.85)';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🔥 ' + _tomTxt, cx, btnY + BTN_H + 16);
+      ctx.restore();
     }
 
     // ---- 结算粒子（胜利撒花 / 失败余烬）----

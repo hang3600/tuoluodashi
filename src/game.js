@@ -1347,6 +1347,28 @@ class GameState {
 
   codexTotal() { return this.collection ? this.collection.length : 0; }
 
+  /**
+   * 明日签到预告（D1 钩子前移 · 花叔范式「先说人话」· 2026-11-24）：
+   * 数据显示新用户 171 秒就走，多数人到不了签到页——把"明天开炉给什么"直接放到结算屏，
+   * 在离开前给"明天回来"的理由。纯函数便于测试。
+   * @returns {string} 如「明日开炉 · 第3天：免费抽卡券×1 +40能量」；无内容时返回空串
+   */
+  tomorrowSignText() {
+    const todayDay = (this.signDay % 7) + 1;
+    const tomDay = this.signClaimed ? (todayDay % 7) + 1 : todayDay;
+    const r = SIGN_REWARDS[tomDay - 1];
+    if (!r) return '';
+    const parts = [];
+    if (r.freeDraw) parts.push('免费抽卡券×' + (r.freeDraw * (this.signBonus ? 2 : 1)));
+    if (r.coins) parts.push('+' + r.coins + '金币');
+    if (r.energy) parts.push('+' + r.energy + '能量');
+    if (r.beyblade) parts.push('白虎陀螺+保底券');
+    if (!parts.length) return '';
+    // 语义修正：今日未签 → 奖励今天就能领（「今日可开炉」）；已签 → 才是「明日」
+    const _prefix = this.signClaimed ? '明日开炉' : '今日可开炉';
+    return _prefix + ' · 第' + tomDay + '天：' + parts.join(' ');
+  }
+
   save(force) {
     const now = Date.now();
     if (!force) {

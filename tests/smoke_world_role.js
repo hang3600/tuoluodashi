@@ -4,6 +4,7 @@
 // C. 战报分享卡：离屏 canvas 动态生成本局战绩图（GameDigits + 失败回落静态图）
 const fs = require('fs');
 const path = require('path');
+const { GameState } = require(path.join(__dirname, '..', 'src', 'game.js'));
 
 let pass = 0, fail = 0;
 function ok(name, cond) {
@@ -47,6 +48,17 @@ ok('离屏 canvas 复用（_shareCvs 不重复建组件）', /if \(!this\._share
 
 console.log('【附带】语义色词典成文（ui.js）');
 ok('ui.js 语义色词典（gold=货币荣耀 / ink=文字层级）', /语义色词典/.test(usrc) && /ink: \{/.test(usrc));
+
+console.log('【D1 钩子前移】结算屏明日开炉预告（tomorrowSignText 纯函数 · 2026-11-24）');
+{
+  const g = new GameState();
+  const t1 = g.tomorrowSignText();
+  ok('未签到 → 预告今日奖励（第1天 +60金币）', t1.indexOf('今日可开炉 · 第1天') === 0 && t1.indexOf('+60金币') >= 0, t1);
+  g.signClaimed = true;
+  const t2 = g.tomorrowSignText();
+  ok('已签今日 → 预告明日第2天含免费抽卡券', t2.indexOf('明日开炉 · 第2天') === 0 && t2.indexOf('免费抽卡券×1') >= 0, t2);
+  ok('结算屏接线（spintop 渲染 _tomTxt）', ssrc.indexOf('_tomTxt') >= 0);
+}
 
 console.log(`\n[world-role] ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
